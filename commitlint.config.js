@@ -1,13 +1,33 @@
-import type { UserConfig } from "@commitlint/types";
-import { RuleConfigSeverity } from "@commitlint/types";
-
-const Configuration: UserConfig = {
+/** @type {import('@commitlint/types').UserConfig} */
+const Configuration = {
 	extends: ["@commitlint/config-conventional"],
-	parserPreset: "conventional-changelog-atom",
+	parserPreset: "conventional-changelog-conventionalcommits",
 	formatter: "@commitlint/format",
+
 	rules: {
+		"body-leading-blank": [1, "always"],
+		"body-max-line-length": [2, "always", 100],
+
+		"footer-leading-blank": [1, "always"],
+		"footer-max-line-length": [2, "always", 100],
+
+		"header-max-length": [2, "always", 100],
+		"header-trim": [2, "always"],
+
+		"subject-case": [
+			2,
+			"never",
+			["sentence-case", "start-case", "pascal-case", "upper-case"],
+		],
+
+		"subject-empty": [2, "never"],
+		"subject-full-stop": [2, "never", "."],
+
+		"type-case": [2, "always", "lower-case"],
+		"type-empty": [2, "never"],
+
 		"type-enum": [
-			RuleConfigSeverity.Error,
+			2,
 			"always",
 			[
 				"build",
@@ -24,27 +44,22 @@ const Configuration: UserConfig = {
 			],
 		],
 	},
+
 	ignores: [(commit) => commit === ""],
-	defaultIgnores: true,
-	helpUrl:
-		"https://github.com/conventional-changelog/commitlint/#what-is-commitlint",
+
 	prompt: {
-		settings: {
-			enableMultipleScopes: true,
-			scopeEnumSeparator: ",",
-		},
 		messages: {
-			type: "Select the type of change that you're committing:",
-			scope: "Denote the scope of this change (e.g., component or file name):",
-			subject: "Write a short, imperative description of the change:",
-			body: "Provide a longer description of the change (optional):",
-			breaking: "List any breaking changes (optional):",
-			footer: "Add issue references (e.g., #123) (optional):",
-			confirmCommit: "Are you sure you want to proceed with the commit above?",
+			skip: ":skip",
+			max: "upper %d chars",
+			min: "%d chars at least",
+			emptyWarning: "can not be empty",
+			upperLimitWarning: "over limit",
+			lowerLimitWarning: "below limit",
 		},
+
 		questions: {
 			type: {
-				description: "Type",
+				description: "Select the type of change that you're committing",
 				enum: {
 					feat: {
 						description: "A new feature",
@@ -85,13 +100,12 @@ const Configuration: UserConfig = {
 					},
 					build: {
 						description:
-							"Changes that affect the build system or external dependencies (example scopes: gulp, broccoli, npm)",
+							"Changes that affect the build system or external dependencies",
 						title: "Builds",
 						emoji: "🛠",
 					},
 					ci: {
-						description:
-							"Changes to our CI configuration files and scripts (example scopes: Travis, Circle, BrowserStack, SauceLabs)",
+						description: "Changes to CI configuration files and scripts",
 						title: "Continuous Integrations",
 						emoji: "⚙️",
 					},
@@ -106,32 +120,49 @@ const Configuration: UserConfig = {
 						emoji: "🗑",
 					},
 				},
-				required: true,
 			},
+
 			scope: {
-				description: "Scope (e.g., component or file name)",
-				required: false,
+				description:
+					"What is the scope of this change (e.g. component or file name)?",
 			},
+
 			subject: {
-				description: "Short description (imperative, lower-case)",
-				required: true,
-				minLength: 3,
+				description:
+					"Write a short, imperative tense description of the change",
 			},
+
 			body: {
-				description: "Longer description (press enter to skip)",
-				required: false,
+				description: "Provide a longer description of the change",
 			},
+
+			isBreaking: {
+				description: "Are there any breaking changes?",
+			},
+
+			breakingBody: {
+				description:
+					"A BREAKING CHANGE commit requires a body. Please enter a longer description",
+			},
+
 			breaking: {
-				description: "Breaking changes (describe the change)",
+				description: "Describe the breaking changes",
 			},
-			footer: {
-				description: "Issues closed (e.g., #123)",
+
+			isIssueAffected: {
+				description: "Does this change affect any open issues?",
 			},
-			confirmCommit: {
-				description: "Confirm commit",
+
+			issuesBody: {
+				description:
+					"If issues are closed, the commit requires a body. Please enter a longer description",
+			},
+
+			issues: {
+				description: 'Add issue references (e.g. "fix #123", "re #123").',
 			},
 		},
-	} as UserConfig["prompt"],
+	},
 };
 
-export default Configuration;
+module.exports = Configuration;
